@@ -1,0 +1,19 @@
+<div class="space-y-2">
+  @for (task of tasks; track task.title) {
+    <div class="border-l-4 p-4 rounded-r-lg shadow-sm" [class]="getPriorityClass(task.priority)">
+      <div class="flex justify-between items-center">
+        <div>
+          <h4 class="font-medium">{{ task.title }}</h4>
+          <p class="text-sm text-gray-600">Priorité: {{ task.priority }}</p>
+        </div>
+        <span [class]="getStatusClass(task.status)" class="px-2 py-1 rounded-full text-xs font-medium">
+          {{ task.status }}
+        </span>
+      </div>
+    </div>
+  }
+  
+  @if (tasks.length === 0) {
+    <p class="text-gray-500 italic">Aucune tâche pour ce projet</p>
+  }
+</div>
