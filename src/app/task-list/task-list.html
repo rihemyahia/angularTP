@@ -1,19 +1,120 @@
-<div class="space-y-2">
-  @for (task of tasks; track task.title) {
-    <div class="border-l-4 p-4 rounded-r-lg shadow-sm" [class]="getPriorityClass(task.priority)">
-      <div class="flex justify-between items-center">
-        <div>
-          <h4 class="font-medium">{{ task.title }}</h4>
-          <p class="text-sm text-gray-600">Priorité: {{ task.priority }}</p>
+<div class="task-list-container">
+  <!-- En-tête -->
+  <div class="flex items-center justify-between mb-4">
+    <h3 class="text-lg font-semibold text-gray-700 flex items-center gap-2">
+      <svg class="w-5 h-5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+      </svg>
+      Liste des tâches
+    </h3>
+    <span class="text-sm text-gray-500">Total: {{ tasks.length }}</span>
+  </div>
+  
+  <!-- Liste des tâches -->
+  <div class="space-y-3">
+    <div *ngFor="let task of tasks; let i = index" 
+         class="bg-white rounded-lg p-4 border border-gray-200 shadow-sm hover:shadow-md transition-shadow"
+         [ngClass]="getTaskClasses(task.status)">
+      
+      <div class="flex items-start justify-between">
+        <div class="flex-1">
+          <div class="flex items-center gap-3">
+            <!-- 1. APPLICATION DU PIPE sur le TITRE (text color) -->
+            <h4 class="font-medium text-gray-800"
+                [ngClass]="task.priority | priorityColor">
+              {{ task.title }}
+            </h4>
+            
+            <!-- 2. APPLICATION DU PIPE sur le BADGE (background) -->
+            <span class="text-xs px-2 py-1 rounded-full"
+                  [ngClass]="task.priority | priorityColor:'bg'">
+              {{ task.priority }}
+            </span>
+          </div>
+          
+          <!-- Statut de la tâche -->
+          <div class="mt-2 flex items-center gap-2">
+            <span class="text-xs text-gray-500">Statut:</span>
+            <span class="text-xs px-2 py-0.5 rounded-full"
+                  [ngClass]="{
+                    'bg-blue-100 text-blue-800': task.status === 'En cours',
+                    'bg-green-100 text-green-800': task.status === 'Terminé',
+                    'bg-yellow-100 text-yellow-800': task.status === 'En attente'
+                  }">
+              {{ task.status }}
+            </span>
+          </div>
+          
+          <!-- Description de la tâche (si disponible) -->
+          <p *ngIf="task.description" class="mt-1 text-xs text-gray-500">
+            {{ task.description }}
+          </p>
         </div>
-        <span [class]="getStatusClass(task.status)" class="px-2 py-1 rounded-full text-xs font-medium">
-          {{ task.status }}
+        
+        <!-- Checkbox visuelle pour les tâches terminées -->
+        <div class="w-5 h-5 rounded-full border-2 flex items-center justify-center ml-3"
+             [ngClass]="{
+               'border-green-500 bg-green-500': task.status === 'Terminé',
+               'border-gray-300': task.status !== 'Terminé'
+             }">
+          <svg *ngIf="task.status === 'Terminé'" class="w-3 h-3 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path>
+          </svg>
+        </div>
+      </div>
+      
+      <!-- Métadonnées avec 3. APPLICATION DU PIPE sur l'indicateur (border) -->
+      <div class="mt-3 flex items-center gap-4 text-xs">
+        <!-- Date -->
+        <span class="text-gray-400 flex items-center gap-1">
+          <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          {{ getFormattedDate() }}
+        </span>
+        
+        <!-- Indicateur de priorité avec bordure colorée -->
+        <span class="flex items-center gap-1">
+          <span class="w-2 h-2 rounded-full"
+                [ngClass]="task.priority | priorityColor:'border'">
+          </span>
+          <span class="text-gray-500">Priorité</span>
+          <span class="font-medium"
+                [ngClass]="task.priority | priorityColor">
+            {{ task.priority }}
+          </span>
+        </span>
+        
+        <!-- ID de la tâche (si disponible) -->
+        <span *ngIf="task.id" class="text-gray-400">
+          #{{ task.id }}
         </span>
       </div>
+      
+      <!-- Barre de progression individuelle (bonus) -->
+      <div *ngIf="task.progress !== undefined" class="mt-2">
+        <div class="flex justify-between text-xs mb-1">
+          <span class="text-gray-500">Progression</span>
+          <span class="font-medium" [ngClass]="task.priority | priorityColor">
+            {{ task.progress }}%
+          </span>
+        </div>
+        <div class="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden">
+          <div class="h-full rounded-full transition-all duration-500"
+               [ngClass]="task.priority | priorityColor:'bg'"
+               [style.width]="task.progress + '%'">
+          </div>
+        </div>
+      </div>
     </div>
-  }
+  </div>
   
-  @if (tasks.length === 0) {
-    <p class="text-gray-500 italic">Aucune tâche pour ce projet</p>
-  }
+  <!-- Message si aucune tâche -->
+  <div *ngIf="tasks.length === 0" 
+       class="text-center py-8 text-gray-500 border-2 border-dashed border-gray-200 rounded-lg">
+    <svg class="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+    </svg>
+    <p class="mt-2">Aucune tâche à afficher</p>
+  </div>
 </div>

@@ -1,39 +1,52 @@
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { PriorityColorPipe } from '../pipes/priority-color-pipe'; // ← IMPORTER LE PIPE
 
 @Component({
   selector: 'app-task-list',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, PriorityColorPipe], // ← AJOUTER LE PIPE AUX IMPORTS
   templateUrl: './task-list.html',
-  styleUrl: './task-list.css'
+  styleUrl: './task-list.css',
 })
 export class TaskList {
-  @Input() tasks: { title: string; priority: string; status: string; }[] = [];
-
-  getPriorityClass(priority: string): string {
-    switch(priority) {
-      case 'Haute':
-        return 'border-red-500 bg-red-50';
-      case 'Moyenne':
-        return 'border-yellow-500 bg-yellow-50';
-      case 'Basse':
-        return 'border-green-500 bg-green-50';
-      default:
-        return 'border-gray-500 bg-gray-50';
-    }
+  @Input() tasks: any[] = [];
+  
+  // Méthode existante pour la date
+  getFormattedDate(): string {
+    const date = new Date();
+    return date.toLocaleDateString('fr-FR', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
   }
-
-  getStatusClass(status: string): string {
+  
+  // Méthode pour obtenir les classes CSS selon le statut
+  getTaskStatusClass(status: string): string {
     switch(status) {
       case 'En cours':
-        return 'bg-blue-100 text-blue-800';
+        return 'task-in-progress';
       case 'Terminé':
-        return 'bg-green-100 text-green-800';
+        return 'task-completed';
       case 'En attente':
-        return 'bg-orange-100 text-orange-800';
+        return 'task-pending';
       default:
-        return 'bg-gray-100 text-gray-800';
+        return 'task-default';
     }
+  }
+  // Alternative: retourner un objet pour ngClass
+  getTaskClasses(status: string) {
+    return {
+      'task-in-progress': status === 'En cours',
+      'task-completed': status === 'Terminé',
+      'task-pending': status === 'En attente',
+      'border-l-4': true,
+      'shadow-sm': true,
+      'transition-all': true,
+      'duration-200': true
+    };
   }
 }
